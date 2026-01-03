@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badminton League Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-red: #D32F2F;
+            --primary-blue: #1976D2;
+            --bg-color: #F5F7FA;
+            --white: #ffffff;
+            --text-dark: #333333;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-red) 100%);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin: 0;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* --- Input Section --- */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border-top: 5px solid var(--primary-blue);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        input[type="text"], input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            font-family: inherit;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-blue { background-color: var(--primary-blue); color: var(--white); }
+        .btn-red { background-color: var(--primary-red); color: var(--white); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary-blue); color: var(--primary-blue); }
+
+        /* --- Layout Grid --- */
+        .tournament-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Matches take more space, Table less */
+            gap: 30px;
+            display: none; /* Hidden until generated */
+        }
+
+        @media (max-width: 768px) {
+            .tournament-grid { grid-template-columns: 1fr; }
+        }
+
+        /* --- Matches Section --- */
+        .match-card {
+            background: var(--white);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .match-header {
+            background: #eee;
+            padding: 8px 15px;
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .match-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+        }
+
+        .team {
+            flex: 1;
+            text-align: center;
+            cursor: pointer;
+            padding: 15px 10px;
+            border-radius: 6px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .team:hover { background-color: #f0f8ff; border-color: #bddeff; }
+
+        .team.winner {
+            background-color: #e3f2fd;
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .team.winner::after {
+            content: '🏆';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 1.2rem;
+        }
+
+        .vs {
+            font-weight: 800;
+            color: #ccc;
+            margin: 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .team-names { display: block; font-size: 1.1rem; }
+
+        /* --- Points Table --- */
+        .leaderboard-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--primary-red);
+            height: fit-content;
+        }
+
+        .lb-header { padding: 20px; border-bottom: 1px solid #eee; }
+        .lb-header h2 { margin: 0; font-size: 1.2rem; color: var(--primary-red); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 15px; color: #888; font-size: 0.8rem; text-transform: uppercase; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; font-weight: 500; }
+        tr:last-child td { border-bottom: none; }
+        
+        .rank-1 { color: #FFD700; } /* Gold */
+        .rank-2 { color: #C0C0C0; } /* Silver */
+        .rank-3 { color: #CD7F32; } /* Bronze */
+
+        .points-badge {
+            background: var(--primary-blue);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏸 Smash League</h1>
+</header>
+
+<div class="container">
+    
+    <div id="setup-section" class="card">
+        <h2 style="margin-top:0;">Tournament Setup</h2>
+        <p style="color:#666; font-size: 0.9rem;">Enter player names separated by commas (e.g., John, Mike, Sarah, Dave).</p>
+        
+        <div class="input-group">
+            <input type="text" id="playerNames" placeholder="Enter player names..." value="Player 1, Player 2, Player 3, Player 4">
+            <button class="btn-blue" onclick="generateTournament()">Generate Fixtures</button>
+        </div>
+        <p id="error-msg" style="color: var(--primary-red); display: none; margin-top: 10px;"></p>
+    </div>
+
+    <div id="tournament-area" class="tournament-grid">
+        
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                <h3 style="margin:0;">Matches</h3>
+                <span style="font-size: 0.8rem; color: #666; background: #eee; padding: 4px 8px; border-radius: 4px;">Tap a team to select winner</span>
+            </div>
+            <div id="matches-container">
+                </div>
+        </div>
+
+        <div>
+            <div class="leaderboard-card">
+                <div class="lb-header">
+                    <h2>Points Table</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Played</th>
+                            <th>Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        </tbody>
+                </table>
+            </div>
+            <button class="btn-outline" onclick="resetTournament()" style="width:100%; margin-top: 20px;">Reset Tournament</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // State
+    let players = [];
+    let matches = [];
+
+    // Player Object Structure: { name: "John", matchesPlayed: 0, wins: 0, points: 0 }
+    // Match Object Structure: { id: 1, team1: [p1, p2], team2: [p3, p4], winner: null (1 or 2) }
+
+    function generateTournament() {
+        const input = document.getElementById('playerNames').value;
+        const rawNames = input.split(',').map(n => n.trim()).filter(n => n !== "");
+
+        if (rawNames.length < 4) {
+            showError("You need at least 4 players for a doubles tournament.");
+            return;
+        }
+
+        // Initialize Players
+        players = rawNames.map(name => ({
+            name: name,
+            matchesPlayed: 0,
+            wins: 0,
+            points: 0
+        }));
+
+        // Generate Schedule
+        // Logic: Create all unique pairs. Then pair the pairs against each other.
+        matches = scheduleMatches(players);
+
+        if (matches.length === 0) {
+            showError("Could not generate a balanced schedule for this number of players. Try adding or removing a player.");
+            return;
+        }
+
+        // Hide Setup, Show Tournament
+        document.getElementById('setup-section').style.display = 'none';
+        document.getElementById('tournament-area').style.display = 'grid';
+        document.getElementById('error-msg').style.display = 'none';
+
+        renderMatches();
+        updateLeaderboard();
+    }
+
+    // --- Core Logic: The Scheduler ---
+    function scheduleMatches(playerList) {
+        // 1. Generate all unique pairs (Combinations of 2)
+        let allPairs = [];
+        for (let i = 0; i < playerList.length; i++) {
+            for (let j = i + 1; j < playerList.length; j++) {
+                allPairs.push([i, j]); // Store indices
+            }
+        }
+
+        // Shuffle pairs for randomness
+        allPairs.sort(() => Math.random() - 0.5);
+
+        let scheduledMatches = [];
+        let pairsPool = [...allPairs];
+
+        // Greedy Algorithm to match pairs
+        // We try to find two pairs that have NO overlapping players
+        
+        while(pairsPool.length > 1) {
+            let pairA = pairsPool[0]; // Take first pair
+            let matchFound = false;
+
+            for (let i = 1; i < pairsPool.length; i++) {
+                let pairB = pairsPool[i];
+
+                // Check intersection: Do these pairs share a player?
+                // pairA = [0, 1], pairB = [2, 3] -> No overlap.
+                // pairA = [0, 1], pairB = [1, 2] -> Overlap (Player 1).
+                const set = new Set([...pairA, ...pairB]);
+                
+                if (set.size === 4) {
+                    // Unique 4 players found!
+                    scheduledMatches.push({
+                        id: scheduledMatches.length + 1,
+                        team1: [playerList[pairA[0]].name, playerList[pairA[1]].name],
+                        team2: [playerList[pairB[0]].name, playerList[pairB[1]].name],
+                        winner: null
+                    });
+
+                    // Remove these pairs from the pool
+                    pairsPool.splice(i, 1); // Remove B
+                    pairsPool.shift(); // Remove A
+                    matchFound = true;
+                    break;
+                }
+            }
+
+            if (!matchFound) {
+                // If pairA cannot find a valid opponent in the remaining pool,
+                // We discard pairA (Bye) or break.
+                // For this simple generator, we discard to prevent infinite loops.
+                pairsPool.shift();
+            }
+        }
+        
+        return scheduledMatches;
+    }
+
+    function renderMatches() {
+        const container = document.getElementById('matches-container');
+        container.innerHTML = "";
+
+        matches.forEach((match, index) => {
+            const div = document.createElement('div');
+            div.className = 'match-card';
+            
+            // Determine active classes based on winner state
+            const t1Class = match.winner === 1 ? 'team winner' : 'team';
+            const t2Class = match.winner === 2 ? 'team winner' : 'team';
+
+            div.innerHTML = `
+                <div class="match-header">
+                    <span>MATCH #${match.id}</span>
+                    <span>${match.winner ? 'Completed' : 'Pending'}</span>
+                </div>
+                <div class="match-body">
+                    <div class="${t1Class}" onclick="setWinner(${index}, 1)">
+                        <span class="team-names">${match.team1[0]} <br>& <br>${match.team1[1]}</span>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="${t2Class}" onclick="setWinner(${index}, 2)">
+                        <span class="team-names">${match.team2[0]} <br>& <br>${match.team2[1]}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function setWinner(matchIndex, winningTeamNumber) {
+        // Toggle: If clicking the already selected winner, deselect it.
+        if (matches[matchIndex].winner === winningTeamNumber) {
+            matches[matchIndex].winner = null;
+        } else {
+            matches[matchIndex].winner = winningTeamNumber;
+        }
+
+        recalculateStats();
+        renderMatches(); // Re-render to show colors
+        updateLeaderboard();
+    }
+
+    function recalculateStats() {
+        // Reset Stats
+        players.forEach(p => {
+            p.points = 0;
+            p.matchesPlayed = 0;
+            p.wins = 0;
+        });
+
+        // Loop through history
+        matches.forEach(m => {
+            // Find player objects based on names
+            if (m.winner !== null) {
+                // Add Match Played count to all 4
+                addMatchPlayed(m.team1[0]);
+                addMatchPlayed(m.team1[1]);
+                addMatchPlayed(m.team2[0]);
+                addMatchPlayed(m.team2[1]);
+
+                // Add Points to winners
+                const winners = m.winner === 1 ? m.team1 : m.team2;
+                addWin(winners[0]);
+                addWin(winners[1]);
+            }
+        });
+    }
+
+    function addMatchPlayed(name) {
+        const p = players.find(x => x.name === name);
+        if(p) p.matchesPlayed++;
+    }
+
+    function addWin(name) {
+        const p = players.find(x => x.name === name);
+        if(p) {
+            p.wins++;
+            p.points += 2; // 2 points for a win
+        }
+    }
+
+    function updateLeaderboard() {
+        const tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = "";
+
+        // Sort: Points DESC, then Wins DESC, then Name ASC
+        const sortedPlayers = [...players].sort((a, b) => {
+            if (b.points !== a.points) return b.points - a.points;
+            if (b.wins !== a.wins) return b.wins - a.wins;
+            return a.name.localeCompare(b.name);
+        });
+
+        sortedPlayers.forEach((p, index) => {
+            let rankClass = "";
+            let rankIcon = index + 1;
+            if (index === 0) { rankClass = "rank-1"; rankIcon = "🥇"; }
+            if (index === 1) { rankClass = "rank-2"; rankIcon = "🥈"; }
+            if (index === 2) { rankClass = "rank-3"; rankIcon = "🥉"; }
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="${rankClass}" style="font-weight:800;">${rankIcon}</td>
+                <td>${p.name}</td>
+                <td style="text-align:center;">${p.matchesPlayed}</td>
+                <td style="text-align:right;"><span class="points-badge">${p.points}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function showError(msg) {
+        const el = document.getElementById('error-msg');
+        el.innerText = msg;
+        el.style.display = 'block';
+    }
+
+    function resetTournament() {
+        if(confirm("Are you sure? All match data will be lost.")) {
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
